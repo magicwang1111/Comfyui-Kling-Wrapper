@@ -67,3 +67,34 @@ class Batch(unittest.TestCase):
             self.assertEqual(result["result"][2], ["1", "2"])
             claim.assert_called_once()
             self.assertEqual(len({c.args[1]["options"]["external_task_id"] for c in run.call_args_list}), 2)
+
+
+class NodeTests(unittest.TestCase):
+    def test_registered_and_tensor_path(self):
+        import torch
+        from unittest.mock import patch
+        from py import NODE_CLASS_MAPPINGS, nodes_v45
+        node = NODE_CLASS_MAPPINGS["Comfyui-Kling-Wrapper Kling 4.5 Image2Video"]()
+        tensor = torch.zeros(1, 300, 320, 3)
+        with patch.object(nodes_v45, "run", return_value=("url", "v", "t", "v", "123", "{}")) as run:
+            result = node.generate(prompt="test", first_frame=tensor)
+            self.assertEqual(result["ui"]["kling_ids"], ["t"])
+            self.assertEqual(run.call_args.args[1]["contents"][1]["id"], "image_1")
+            with self.assertRaises(ValueError):
+                node.generate(prompt="test", first_frame=tensor.expand(2,-1,-1,-1))
+            run.assert_called_once()
+
+    def test_file_path_and_status(self):
+        from unittest.mock import patch
+        import tempfile
+        from py import nodes_v45
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "frame.png"
+            path.write_bytes(picture())
+            with patch.object(nodes_v45, "original_image_files", return_value=[path]):
+                self.assertEqual(nodes_v45.read_frame("first_frame", None, None, None), picture())
+        task = {"status": "succeeded", "id": "t", "outputs": [{"type": "video", "url": "url",
+                "id": "v", "expires_at": 123}], "billing": [{"amount": "0.90"}]}
+        result = nodes_v45.outputs(task, "480p")
+        self.assertEqual(result[:5], ("url","v","t","v","123"))
+        self.assertIn("0.90", result[-1])
