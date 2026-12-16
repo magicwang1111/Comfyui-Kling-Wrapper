@@ -1,3 +1,4 @@
+from .nodes_v45 import Kling45Draft2Video
 from .nodes_v45 import Kling45Text2Video, Kling45Image2Video
 from .api.capabilities import NODE_PREFIX
 from .nodes_v4 import Kling4Text2Video, Kling4Image2Video, Kling4OmniVideo
@@ -12,6 +13,7 @@ def _node_name(label):
 
 
 NODE_CLASS_MAPPINGS = {
+    _node_name("Kling 4.5 Draft2Video"): Kling45Draft2Video,
     _node_name("Kling 4.5 Text2Video"): Kling45Text2Video,
     _node_name("Kling 4.5 Image2Video"): Kling45Image2Video,
     _node_name("Kling 4.0 Text2Video"): Kling4Text2Video,

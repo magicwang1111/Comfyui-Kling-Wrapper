@@ -40,3 +40,14 @@ class Payload(unittest.TestCase):
         t = {"id": "t", "status": "succeeded", "outputs": [{"id": "v", "type": "video", "expires_at": 100}]}
         self.assertEqual(api.describe(t)["draft_id"], "v")
         self.assertEqual(api.describe(t, "1080p")["draft_id"], "")
+
+
+class Confirmation(unittest.TestCase):
+    def test_once(self):
+        from tempfile import TemporaryDirectory
+        from py.api.draft_confirm import claim
+        with TemporaryDirectory() as directory:
+            claim(directory, "a"*32)
+            for invalid in ("a"*32, "", "test"):
+                with self.assertRaises(ValueError):
+                    claim(directory, invalid)

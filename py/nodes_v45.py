@@ -88,3 +88,26 @@ class Kling45Image2Video(Kling45Text2Video):
         if last_frame is not None or (dynprompt and "last_frame" in dynprompt.get_node(unique_id)["inputs"]):
             frames.append(read_frame("last_frame", last_frame, dynprompt, unique_id))
         return run("image", api.generation(frames=frames, **kwargs))
+
+
+class Kling45Draft2Video:
+    CATEGORY = CATEGORY
+    RETURN_NAMES = ("url", "video_id", "task_id", "info_json")
+    RETURN_TYPES = ("STRING",) * 4
+    FUNCTION = "generate"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "draft_id": ("STRING", {"multiline": True, "tooltip": "480p 样片产物 ID，14 天内有效"}),
+            "confirmation": ("STRING", {"default": "", "tooltip": "点击确认按钮生成一次性确认码"}),
+        }, "optional": optional_inputs()}
+
+    def generate(self, draft_id, confirmation, **kwargs):
+        import folder_paths
+        from .api.draft_confirm import claim
+        payload = api.final(draft_id, **kwargs)
+        interrupt()
+        claim(folder_paths.get_user_directory(), confirmation)
+        url, video, task, _, _, info = run("draft", payload)
+        return url, video, task, info
