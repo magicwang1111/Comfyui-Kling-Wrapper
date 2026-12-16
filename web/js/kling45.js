@@ -153,3 +153,38 @@ app.registerExtension({
         };
     },
 });
+
+
+// Newer frontends wrap rgthree rows in LegacyWidget, so its instanceof
+// check can miss other rows. Only opt-in Kling workbenches need this fallback.
+app.registerExtension({
+    name: "Kling.Workbench45",
+    loadedGraphNode(node) {
+        if (node.type !== "Fast Groups Bypasser (rgthree)" || !node.properties?.kling45Exclusive) return;
+        const refresh = node.refreshWidgets;
+        if (!refresh) return;
+        const wrapped = new WeakSet();
+        function protect() {
+            for (const row of node.widgets || []) {
+                if (wrapped.has(row) || !row.doModeChange) continue;
+                wrapped.add(row);
+                const change = row.doModeChange;
+                row.doModeChange = function (force, skip) {
+                    const result = change.apply(this, arguments);
+                    if (!skip && node.properties.toggleRestriction === "max one" && this.toggled) {
+                        for (const other of node.widgets) {
+                            if (other.group !== this.group) other.doModeChange?.(false, true);
+                        }
+                    }
+                    return result;
+                };
+            }
+        }
+        node.refreshWidgets = function () {
+            const result = refresh.apply(this, arguments);
+            protect();
+            return result;
+        };
+        protect();
+    },
+});

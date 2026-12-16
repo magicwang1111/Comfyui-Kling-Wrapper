@@ -33,6 +33,7 @@ async function build(page, index) {
         if (!index) {
             const control = add("Fast Groups Bypasser (rgthree)", "选择一个流程 · 右侧箭头定位", -410,80,360,300);
             control.properties.toggleRestriction = "max one";
+            control.properties.kling45Exclusive = true;
             const guide = add("Note", "Kling 4.5 Preview · 使用顺序", -410,450,360,245);
             guide.widgets[0].value = "默认仅开启历史查询。选择 01–03 之一生成样片，满意后复制样片 ID 到 04 转正。\n\n05 可找回中断任务。06 可批量筛选。\n\n样片、正片分别计费。转正前请核对 ID 和数量。\n\n切换流程请使用上方开关。";
         }
@@ -107,6 +108,18 @@ async function build(page, index) {
         if (targets.length!==1 || targets[0].class_type!==prefix+names[index||6]) throw Error("Invalid active nodes "+JSON.stringify(Object.keys(check)));
         if (index===3 && !targets[0].inputs.last_frame) throw Error("Missing tail");
         if (index===4 && targets[0].inputs.confirmation) throw Error("Unsafe confirmation");
+        if (index===0) {
+            await new Promise(resolve => setTimeout(resolve, 950));
+            const control = app.graph._nodes.find(n=>n.properties.kling45Exclusive);
+            if (control.widgets.length!==6) throw Error("Missing groups");
+            for (const row of control.widgets) {
+                row.toggle(true);
+                const active = Object.values((await app.graphToPrompt()).output)
+                    .filter(n=>n.class_type.startsWith(prefix+"Kling"));
+                if (active.length!==1 || active[0].class_type!==prefix+names[parseInt(row.group.title)])
+                    throw Error("Non-exclusive selection " + row.group.title);
+            }
+        }
         return workflow;
     }, {titles,index});
 }

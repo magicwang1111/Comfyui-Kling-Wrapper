@@ -34,7 +34,8 @@
         "showAllGraphs": true,
         "sort": "position",
         "customSortAlphabet": "",
-        "toggleRestriction": "max one"
+        "toggleRestriction": "max one",
+        "kling45Exclusive": true
       }
     },
     {
