@@ -23,10 +23,10 @@
       "title": "使用说明",
       "properties": {},
       "widgets_values": [
-        "粘贴样片 ID，每行一个。点击确认转正再运行。有效期 14 天，每份单独按 1080p 计费。请勿重复提交。"
+        "粘贴样片 ID，每行一个。运行即转为正片。有效期 14 天，每份单独按 1080p 计费。请勿重复提交。"
       ],
       "widgets_values_named": {
-        "text": "粘贴样片 ID，每行一个。点击确认转正再运行。有效期 14 天，每份单独按 1080p 计费。请勿重复提交。"
+        "text": "粘贴样片 ID，每行一个。运行即转为正片。有效期 14 天，每份单独按 1080p 计费。请勿重复提交。"
       },
       "color": "#432",
       "bgcolor": "#653"
@@ -84,19 +84,15 @@
       },
       "widgets_values": [
         "",
-        "",
         false,
         "",
-        "",
-        null
+        ""
       ],
       "widgets_values_named": {
         "draft_id": "",
-        "confirmation": "",
         "watermark": false,
         "callback_url": "",
-        "external_task_id": "",
-        "确认转正（另行计费）": null
+        "external_task_id": ""
       }
     },
     {
