@@ -27,4 +27,40 @@ class KlingVideoTaskQuery:
             if wait_until_done and task["status"] in {"submitted", "processing"}:
                 task = wait_task(client, task["id"], interrupt).raw
         result = outputs(task)
-        return (*result[:4], task["status"], *result[4:])
+        return {"ui": {"kling_ids": [task["id"]]}, "result": (*result[:4], task["status"], *result[4:])}
+
+
+class KlingVideoHistory:
+    CATEGORY = NODE_CATEGORY + "/Tasks"
+    FUNCTION = "list_tasks"
+    RETURN_NAMES = ("history_json", "next_cursor")
+    RETURN_TYPES = ("STRING", "STRING")
+    OUTPUT_NODE = True
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "status": (["all", "succeeded", "processing", "submitted", "failed"],),
+            "days": ("INT", {"default": 30, "min": 1, "max": 30}),
+            "limit": ("INT", {"default": 100, "min": 1, "max": 500}),
+            "cursor": ("STRING", {"default": ""}),
+            "task_ids": ("STRING", {"default": "", "tooltip": "逗号分隔，浏览器自动补入本机任务"}),
+        }}
+
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        return float("nan")
+
+    def list_tasks(self, status, days, limit, cursor, task_ids):
+        import json
+        from pathlib import Path
+        from comfy.cli_args import args
+        from .api.video_history import history
+        shared = args.multi_user or (Path(__file__).resolve().parents[2] / "ComfyUI-Account-Manager").is_dir()
+        ids = {v.strip() for v in task_ids.split(",") if v.strip()}
+        if shared and not ids:
+            raise ValueError("共享环境仅显示本机记录，请先生成视频或填写自己的任务 ID")
+        with _runtime_client() as client:
+            page = history(client, status, limit, cursor, days, ids or None)
+        return {"ui": {"kling_history": [page]},
+                "result": (json.dumps(page, ensure_ascii=False), page["next_cursor"] or "")}

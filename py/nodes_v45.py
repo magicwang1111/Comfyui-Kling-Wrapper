@@ -27,6 +27,10 @@ def outputs(task, resolution=None):
             info["draft_id"], str(info["expires_at"] or ""), json.dumps(info, ensure_ascii=False))
 
 
+def recorded(result):
+    return {"ui": {"kling_ids": [result[2]]}, "result": result}
+
+
 def run(kind, payload):
     with _runtime_client() as client:
         result = submit(client, api.PATHS[kind], payload, interrupt)
@@ -50,7 +54,7 @@ class Kling45Text2Video:
         }, "optional": optional_inputs()}
 
     def generate(self, **kwargs):
-        return run("text", api.generation(**kwargs))
+        return recorded(run("text", api.generation(**kwargs)))
 
 
 def read_frame(name, tensor, dynprompt, unique_id):
@@ -87,7 +91,7 @@ class Kling45Image2Video(Kling45Text2Video):
         frames = [read_frame("first_frame", first_frame, dynprompt, unique_id)]
         if last_frame is not None or (dynprompt and "last_frame" in dynprompt.get_node(unique_id)["inputs"]):
             frames.append(read_frame("last_frame", last_frame, dynprompt, unique_id))
-        return run("image", api.generation(frames=frames, **kwargs))
+        return recorded(run("image", api.generation(frames=frames, **kwargs)))
 
 
 class Kling45Draft2Video:
@@ -110,4 +114,4 @@ class Kling45Draft2Video:
         interrupt()
         claim(folder_paths.get_user_directory(), confirmation)
         url, video, task, _, _, info = run("draft", payload)
-        return url, video, task, info
+        return recorded((url, video, task, info))

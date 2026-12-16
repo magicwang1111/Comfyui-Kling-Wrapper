@@ -1,3 +1,4 @@
+from .nodes_tasks import KlingVideoHistory
 from .nodes_tasks import KlingVideoTaskQuery
 from .nodes_v45 import Kling45Draft2Video
 from .nodes_v45 import Kling45Text2Video, Kling45Image2Video
@@ -14,6 +15,7 @@ def _node_name(label):
 
 
 NODE_CLASS_MAPPINGS = {
+    _node_name("Kling Video History"): KlingVideoHistory,
     _node_name("Kling Video Task Query"): KlingVideoTaskQuery,
     _node_name("Kling 4.5 Draft2Video"): Kling45Draft2Video,
     _node_name("Kling 4.5 Text2Video"): Kling45Text2Video,
