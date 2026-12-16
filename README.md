@@ -19,9 +19,9 @@ It bundles image generation, text-to-video, image-to-video, multi-image video, a
 [综合工作台与六个独立工作流](examples/kling45/)使用官方配置。综合版需要 rgthree，默认仅启用历史查询。单项版可直接导入。图片示例需替换首尾帧。修改后请刷新浏览器。
 
 - **Text2Video / Image2Video** 默认 480p、5 秒、director。可直接生成 1080p。auto 省略时长，提示词未指定时按 30 秒计费。precision 需要白名单。图生仅支持首帧 @image_1 和可选尾帧 @image_2。图片需为 JPEG 或 PNG，单张 ≤30 MB，宽高 ≥300，宽高比 2:5 至 5:2。
-- **Draft2Video** 每行填写一个 480p 产物 ID，点击确认再运行。API 工作流请为每次明确授权提供新的 32 位小写十六进制 confirmation。确认码在 ComfyUI 用户目录下的 kling_draft_confirm.sqlite3 只可使用一次。批量按顺序执行，失败即停，已成功项仍收费。先查询再决定是否补交。每次转正独立按 1080p 计费，沿用样片时长。截止时间为 expires_at（毫秒），通常 14 天。视频保留 30 天，请及时下载。
+- **Draft2Video** 每行填写一个 480p 产物 ID，运行工作流时直接转为正片。批量按顺序执行，失败即停，已成功项仍收费。先查询再决定是否补交。每次转正独立按 1080p 计费，沿用样片时长。截止时间为 expires_at（毫秒），通常 14 天。视频保留 30 天，请及时下载。
 - **Kling Video Task Query** 输入 task_id 或 external_task_id 恢复任务。中断本地等待不会取消云端生成。提交状态不明时按控制台的 external_task_id 查询。关闭等待可单查状态，未完成时 url 为空。info_json 中 usage.output_duration 为计费秒数，outputs[].duration 为实际秒数，billing 为扣费明细。请勿公开带签名的结果链接。
-- **Kling Video History** 按状态、天数查询账户视频，点击下一页后重新运行。浏览器按站点记住最近 500 个返回的任务编号，可手动填入逗号分隔的编号。启用 multi-user 或安装 ComfyUI-Account-Manager 时仅返回指定编号的结果，其他环境编号为空时列出账户历史。筛选发生在分页后，空页可继续翻页。共用浏览器请使用独立配置文件。勾选本页有效样片后创建转正节点，核对数量和 ID 再确认。
+- **Kling Video History** 按状态、天数查询账户视频，点击下一页后重新运行。浏览器按站点记住最近 500 个返回的任务编号，可手动填入逗号分隔的编号。启用 multi-user 或安装 ComfyUI-Account-Manager 时仅返回指定编号的结果，其他环境编号为空时列出账户历史。筛选发生在分页后，空页可继续翻页。共用浏览器请使用独立配置文件。勾选本页有效样片后创建转正节点，运行后直接转正。
 
 ### Kling 4.0 独立节点
 

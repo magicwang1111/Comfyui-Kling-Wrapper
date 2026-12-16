@@ -15,9 +15,9 @@ async function build(page, index) {
         const tips = ["", "填入画面描述。默认生成 5 秒 480p 样片，也可直接选 1080p。auto 未指定时长时按 30 秒计费。",
             "上传一张商品图。宽高至少 300 像素，比例 2:5 至 5:2。修改动作描述后生成样片。",
             "分别上传首帧和尾帧。点击引用标签插入图片编号。建议同一商品、同一光线。",
-            "粘贴样片 ID，每行一个。点击确认转正再运行。有效期 14 天，每份单独按 1080p 计费。请勿重复提交。",
+            "粘贴样片 ID，每行一个。运行即转为正片。有效期 14 天，每份单独按 1080p 计费。请勿重复提交。",
             "输入 task_id 或 external_task_id。仅读取已有任务。等待完成后可预览和保存，单查状态时请停用视频预览。",
-            "运行获取视频历史。多选未过期样片并创建转正节点，核对后再确认。共享部署可补填自己的任务 ID。"];
+            "运行获取视频历史。多选未过期样片并创建转正节点，运行即转正。共享部署可补填自己的任务 ID。"];
         const add = (type, title, x, y, w, h) => {
             const n = LiteGraph.createNode(type);
             if (!n) throw Error("Missing " + type);
@@ -95,19 +95,14 @@ async function build(page, index) {
             [...root.querySelectorAll("button")].find(b=>b.textContent.includes("创建转正")).click();
             const draft = find(names[4]);
             if (widget(draft,"draft_id").value!=="d1\nd2") throw Error("Selection");
-            const old = window.confirm;
-            window.confirm = ()=>true;
-            try { draft.widgets.find(w=>w.name.includes("确认转正")).callback(); }
-            finally { window.confirm = old; }
-            const submission = await app.graphToPrompt();
-            const out = submission.output[draft.id];
-            if (JSON.stringify(submission.workflow).includes(out.inputs.confirmation)) throw Error("Saved confirmation");
-            if (out?.inputs?.confirmation?.length!==32) throw Error("Confirmation widget");
+            if (draft.widgets.some(w => w.name.includes("确认") || w.name === "confirmation")) throw Error("Unexpected confirmation");
+            const out = (await app.graphToPrompt()).output[draft.id];
+            if ("confirmation" in out.inputs || out.inputs.draft_id !== "d1\nd2") throw Error("Direct batch");
         }
         const targets = Object.values(check).filter(n=>names.includes(n.class_type.slice(prefix.length)) && n.class_type.startsWith(prefix));
         if (targets.length!==1 || targets[0].class_type!==prefix+names[index||6]) throw Error("Invalid active nodes "+JSON.stringify(Object.keys(check)));
         if (index===3 && !targets[0].inputs.last_frame) throw Error("Missing tail");
-        if (index===4 && targets[0].inputs.confirmation) throw Error("Unsafe confirmation");
+        if (index===4 && "confirmation" in targets[0].inputs) throw Error("Unsafe confirmation");
         if (index===0) {
             await new Promise(resolve => setTimeout(resolve, 950));
             const control = app.graph._nodes.find(n=>n.properties.kling45Exclusive);

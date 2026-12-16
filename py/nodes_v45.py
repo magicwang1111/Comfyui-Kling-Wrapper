@@ -105,20 +105,17 @@ class Kling45Draft2Video:
     def INPUT_TYPES(cls):
         return {"required": {
             "draft_id": ("STRING", {"multiline": True, "tooltip": "每行一个样片 ID，14 天内有效，每份独立计费"}),
-            "confirmation": ("STRING", {"default": "", "tooltip": "点击确认按钮生成一次性确认码"}),
         }, "optional": optional_inputs()}
 
-    def generate(self, draft_id, confirmation, **kwargs):
-        import folder_paths
-        from .api.draft_confirm import claim
+    def generate(self, draft_id, watermark=False, callback_url="", external_task_id=""):
         ids = [v.strip() for v in draft_id.splitlines() if v.strip()]
         if not ids or len(set(ids)) != len(ids) or any("," in v for v in ids):
             raise ValueError("请每行填写一个不同的样片 ID")
-        if len(ids) > 1 and kwargs.get("external_task_id", "").strip():
+        if len(ids) > 1 and external_task_id.strip():
             raise ValueError("批量转正请留空 external_task_id，每项自动生成独立 ID")
-        jobs = [api.final(v, **kwargs) for v in ids]
+        jobs = [api.final(v, watermark=watermark, callback_url=callback_url,
+                          external_task_id=external_task_id) for v in ids]
         interrupt()
-        claim(folder_paths.get_user_directory(), confirmation)
         results = []
         for job in jobs:
             try:
