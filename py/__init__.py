@@ -1,7 +1,5 @@
-from .nodes_tasks import KlingVideoHistory
-from .nodes_tasks import KlingVideoTaskQuery
-from .nodes_v45 import Kling45Draft2Video
-from .nodes_v45 import Kling45Text2Video, Kling45Image2Video
+from .nodes_tasks import KlingVideoHistory, KlingVideoTaskQuery
+from .nodes_v45 import Kling45Draft2Video, Kling45Image2Video, Kling45Text2Video
 from .api.capabilities import NODE_PREFIX
 from .nodes_v4 import Kling4Text2Video, Kling4Image2Video, Kling4OmniVideo
 from .nodes import AdvancedCustomElementCreateNode, AdvancedCustomElementDeleteNode, AdvancedCustomElementQueryNode, AvatarNode, ClothingDupeNode, CustomVoiceListBuilderNode, EffectNode, ElementListBuilderNode, \

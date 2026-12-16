@@ -98,7 +98,9 @@ async function build(page, index) {
             window.confirm = ()=>true;
             try { draft.widgets.find(w=>w.name.includes("确认转正")).callback(); }
             finally { window.confirm = old; }
-            const out = (await app.graphToPrompt()).output[draft.id];
+            const submission = await app.graphToPrompt();
+            const out = submission.output[draft.id];
+            if (JSON.stringify(submission.workflow).includes(out.inputs.confirmation)) throw Error("Saved confirmation");
             if (out?.inputs?.confirmation?.length!==32) throw Error("Confirmation widget");
         }
         const targets = Object.values(check).filter(n=>names.includes(n.class_type.slice(prefix.length)) && n.class_type.startsWith(prefix));

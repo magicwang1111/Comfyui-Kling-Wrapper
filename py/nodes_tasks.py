@@ -59,8 +59,9 @@ class KlingVideoHistory:
         shared = args.multi_user or (Path(__file__).resolve().parents[2] / "ComfyUI-Account-Manager").is_dir()
         ids = {v.strip() for v in task_ids.split(",") if v.strip()}
         if shared and not ids:
-            raise ValueError("共享环境仅显示本机记录，请先生成视频或填写自己的任务 ID")
-        with _runtime_client() as client:
-            page = history(client, status, limit, cursor, days, ids or None)
+            page = {"tasks": [], "next_cursor": "", "notice": "共享环境仅显示本机记录，请先生成视频或填写自己的任务 ID"}
+        else:
+            with _runtime_client() as client:
+                page = history(client, status, limit, cursor, days, ids or None)
         return {"ui": {"kling_history": [page]},
                 "result": (json.dumps(page, ensure_ascii=False), page["next_cursor"] or "")}
