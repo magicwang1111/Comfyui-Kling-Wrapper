@@ -1,0 +1,110 @@
+{
+  "id": "28529691-9b96-4ad7-802b-bf7def4672a0",
+  "revision": 0,
+  "last_node_id": 2,
+  "last_link_id": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        35,
+        85
+      ],
+      "size": [
+        385,
+        150
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "使用说明",
+      "properties": {},
+      "widgets_values": [
+        "运行获取视频历史。多选未过期样片并创建转正节点，核对后再确认。共享部署可补填自己的任务 ID。"
+      ],
+      "widgets_values_named": {
+        "text": "运行获取视频历史。多选未过期样片并创建转正节点，核对后再确认。共享部署可补填自己的任务 ID。"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "Comfyui-Kling-Wrapper Kling Video History",
+      "pos": [
+        455,
+        85
+      ],
+      "size": [
+        700,
+        760
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "history_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "next_cursor",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "06  历史与批量筛选",
+      "properties": {
+        "Node name for S&R": "Comfyui-Kling-Wrapper Kling Video History"
+      },
+      "widgets_values": [
+        "all",
+        30,
+        100,
+        "",
+        "",
+        ""
+      ],
+      "widgets_values_named": {
+        "status": "all",
+        "days": 30,
+        "limit": 100,
+        "cursor": "",
+        "task_ids": "",
+        "kling_results": ""
+      }
+    }
+  ],
+  "links": [],
+  "groups": [
+    {
+      "id": 1,
+      "title": "06   历史与批量筛选",
+      "bounding": [
+        0,
+        0,
+        1650,
+        900
+      ],
+      "color": "#54629b",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7,
+      "offset": [
+        35,
+        50
+      ]
+    },
+    "frontendVersion": "1.55.18"
+  },
+  "version": 0.4
+}

@@ -1,0 +1,374 @@
+{
+  "id": "0c421f3e-499a-4da9-b9a1-faa093dd00cf",
+  "revision": 0,
+  "last_node_id": 7,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        35,
+        85
+      ],
+      "size": [
+        385,
+        150
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "使用说明",
+      "properties": {},
+      "widgets_values": [
+        "上传一张商品图。宽高至少 300 像素，比例 2:5 至 5:2。修改动作描述后生成样片。\n\n运行会产生费用。请保留任务 ID 和样片 ID。"
+      ],
+      "widgets_values_named": {
+        "text": "上传一张商品图。宽高至少 300 像素，比例 2:5 至 5:2。修改动作描述后生成样片。\n\n运行会产生费用。请保留任务 ID 和样片 ID。"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "Comfyui-Kling-Wrapper Kling 4.5 Image2Video",
+      "pos": [
+        455,
+        85
+      ],
+      "size": [
+        560,
+        635
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "first_frame",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "last_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "url",
+          "type": "STRING",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "video_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "draft_id",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "expires_at",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "info_json",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "title": "02  首帧生视频",
+      "properties": {
+        "Node name for S&R": "Comfyui-Kling-Wrapper Kling 4.5 Image2Video",
+        "kling4UnifiedImageIds": 2
+      },
+      "widgets_values": [
+        "以 @image_1 为首帧，镜头缓慢向右环绕商品，保持商品轮廓、配色、材质和标签一致，柔和自然光，安静无声。",
+        "480p",
+        "5",
+        "director",
+        false,
+        "",
+        ""
+      ],
+      "widgets_values_named": {
+        "prompt": "以 @image_1 为首帧，镜头缓慢向右环绕商品，保持商品轮廓、配色、材质和标签一致，柔和自然光，安静无声。",
+        "resolution": "480p",
+        "duration": "5",
+        "prompt_mode": "director",
+        "watermark": false,
+        "callback_url": "",
+        "external_task_id": ""
+      }
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        35,
+        290
+      ],
+      "size": [
+        380,
+        255
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "title": "01 首帧 · @image_1",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "kling45_first.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "kling45_first.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Comfyui-Kling-Wrapper Preview Video",
+      "pos": [
+        1070,
+        85
+      ],
+      "size": [
+        530,
+        405
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "file_path",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "视频预览与保存",
+      "properties": {
+        "Node name for S&R": "Comfyui-Kling-Wrapper Preview Video"
+      }
+    },
+    {
+      "id": 5,
+      "type": "PreviewAny",
+      "pos": [
+        1070,
+        550
+      ],
+      "size": [
+        530,
+        95
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "任务 ID · 用于恢复",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 6,
+      "type": "PreviewAny",
+      "pos": [
+        1070,
+        710
+      ],
+      "size": [
+        530,
+        110
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "样片 ID · 仅 480p 可转正",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 7,
+      "type": "PreviewAny",
+      "pos": [
+        455,
+        775
+      ],
+      "size": [
+        560,
+        100
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "title": "任务明细 · 用量与计费",
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      2,
+      2,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      2,
+      3,
+      6,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      2,
+      5,
+      7,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "02   首帧生视频",
+      "bounding": [
+        0,
+        0,
+        1650,
+        900
+      ],
+      "color": "#28776c",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7,
+      "offset": [
+        35,
+        50
+      ]
+    },
+    "frontendVersion": "1.55.18"
+  },
+  "version": 0.4
+}
