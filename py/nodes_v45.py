@@ -98,20 +98,34 @@ class Kling45Draft2Video:
     CATEGORY = CATEGORY
     RETURN_NAMES = ("url", "video_id", "task_id", "info_json")
     RETURN_TYPES = ("STRING",) * 4
+    OUTPUT_IS_LIST = (True,) * 4
     FUNCTION = "generate"
 
     @classmethod
     def INPUT_TYPES(cls):
         return {"required": {
-            "draft_id": ("STRING", {"multiline": True, "tooltip": "480p 样片产物 ID，14 天内有效"}),
+            "draft_id": ("STRING", {"multiline": True, "tooltip": "每行一个样片 ID，14 天内有效，每份独立计费"}),
             "confirmation": ("STRING", {"default": "", "tooltip": "点击确认按钮生成一次性确认码"}),
         }, "optional": optional_inputs()}
 
     def generate(self, draft_id, confirmation, **kwargs):
         import folder_paths
         from .api.draft_confirm import claim
-        payload = api.final(draft_id, **kwargs)
+        ids = [v.strip() for v in draft_id.splitlines() if v.strip()]
+        if not ids or len(set(ids)) != len(ids) or any("," in v for v in ids):
+            raise ValueError("请每行填写一个不同的样片 ID")
+        if len(ids) > 1 and kwargs.get("external_task_id", "").strip():
+            raise ValueError("批量转正请留空 external_task_id，每项自动生成独立 ID")
+        jobs = [api.final(v, **kwargs) for v in ids]
         interrupt()
         claim(folder_paths.get_user_directory(), confirmation)
-        url, video, task, _, _, info = run("draft", payload)
-        return recorded((url, video, task, info))
+        results = []
+        for job in jobs:
+            try:
+                url, video, task, _, _, info = run("draft", job)
+            except Exception:
+                print(f"[Kling] 已完成任务 {[row[2] for row in results]}，停止于样片 {job['draft_id']}")
+                raise
+            results.append((url, video, task, info))
+        columns = tuple(map(list, zip(*results)))
+        return {"ui": {"kling_ids": columns[2]}, "result": columns}
