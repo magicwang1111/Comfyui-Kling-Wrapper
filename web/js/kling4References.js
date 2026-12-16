@@ -47,7 +47,7 @@ export function attachReferencePreview(node, kind) {
         width: "100%", height: "100%", overflow: "auto",
     });
     const title = document.createElement("div");
-    title.textContent = "引用预览 · 旧关键帧别名在提交时兼容转换为 image_N";
+    title.textContent = kind === "Preview45" ? "首尾帧引用预览" : "引用预览 · 旧关键帧别名在提交时兼容转换为 image_N";
     title.style.color = "#aab8cb";
     const buttons = document.createElement("div");
     Object.assign(buttons.style, { display: "flex", flexWrap: "wrap", gap: "5px", margin: "6px 0" });
@@ -137,13 +137,14 @@ export function attachReferencePreview(node, kind) {
 app.registerExtension({
     name: "ComfyuiKlingWrapper.Kling4References",
     beforeRegisterNodeDef(nodeType, nodeData) {
-        if (![`${PREFIX}Image2Video`, `${PREFIX}OmniVideo`].includes(nodeData.name)) return;
+        const preview45 = nodeData.name === "Comfyui-Kling-Wrapper Kling 4.5 Image2Video";
+        if (!preview45 && ![`${PREFIX}Image2Video`, `${PREFIX}OmniVideo`].includes(nodeData.name)) return;
         const kind = nodeData.name.slice(PREFIX.length);
         const created = nodeType.prototype.onNodeCreated;
         nodeType.prototype.onNodeCreated = function () {
             const result = created?.apply(this, arguments);
             this.properties.kling4UnifiedImageIds = 2;
-            attachReferencePreview(this, kind);
+            attachReferencePreview(this, preview45 ? "Preview45" : kind);
             if (kind === "Image2Video") refreshImageLabels(this);
             return result;
         };
@@ -151,6 +152,7 @@ app.registerExtension({
         nodeType.prototype.onDrawBackground = function () {
             const result = draw?.apply(this, arguments);
             // Upstream ImageBatch changes do not change this node's own links.
+            if (preview45) return result;
             const images = updateImageReferences(this);
             const signature = JSON.stringify(images);
             if (signature !== this.kling4ImageSignature) {
@@ -185,6 +187,12 @@ app.registerExtension({
 });
 
 function refreshImageLabels(node) {
+    if (node.comfyClass === "Comfyui-Kling-Wrapper Kling 4.5 Image2Video") {
+        const tail = node.inputs?.some(i => i.name === "last_frame" && i.link != null);
+        node.kling4ReferencePreview?.setReferences(tail ? ["image_1", "image_2"] : ["image_1"],
+            "首帧 @image_1 · 可选尾帧 @image_2");
+        return;
+    }
     const images = updateImageReferences(node);
     node.kling4ReferencePreview?.setReferences(images.markers.length ? images.markers : images.uncertain ? [] : ["image_1"],
         IMAGE_ORDER_HELP + (images.uncertain ? " 上游批次张数未知，后续编号执行时确定。" : "") + legacyImageWarning(node));
