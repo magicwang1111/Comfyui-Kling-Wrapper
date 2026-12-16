@@ -1,10 +1,9 @@
 import math
 import os
-import time
 
 import av
 
-from .providers.base import VideoGenerationResult
+from .video_tasks import submit
 
 
 PATHS = {
@@ -156,43 +155,5 @@ def build_payload(kind, prompt, resolution, duration, aspect_ratio=None, content
     return payload
 
 
-def _data(response):
-    if response.get("code", 0) not in (0, "0"):
-        raise RuntimeError(f"Kling 4.0 API error: {response.get('message', 'Unknown error')}")
-    return response.get("data")
-
-
 def submit_and_wait(client, kind, payload, interrupt_check=None, max_wait_seconds=3600):
-    if interrupt_check:
-        interrupt_check()
-    created = _data(client.request("POST", PATHS[kind], json=payload))
-    task_id = created.get("id") if isinstance(created, dict) else None
-    if not task_id:
-        raise RuntimeError("Kling 4.0 submission returned no task ID.")
-    print(f"[Kling 4.0] submitted task {task_id}")
-    deadline = time.monotonic() + max_wait_seconds
-    while time.monotonic() < deadline:
-        if interrupt_check:
-            interrupt_check()
-        time.sleep(client.poll_interval)
-        try:
-            records = _data(client.request("GET", "/tasks", params={"task_ids": task_id}))
-        except Exception as exc:
-            raise RuntimeError(
-                f"Kling 4.0 task {task_id} query failed; query this ID before resubmitting: {exc}"
-            ) from exc
-        task = next((item for item in records if item.get("id") == task_id), None) if isinstance(records, list) else None
-        if task is None:
-            raise RuntimeError(f"Kling 4.0 task {task_id} was missing from the query response.")
-        status = task.get("status")
-        if status == "succeeded":
-            video = next((item for item in task.get("outputs", []) if item.get("type") == "video"), None)
-            if not video or not video.get("url"):
-                raise RuntimeError(f"Kling 4.0 task {task_id} returned no video URL.")
-            return VideoGenerationResult(url=video["url"], video_id=str(video.get("id") or ""),
-                                         task_id=task_id, raw=task)
-        if status == "failed":
-            raise RuntimeError(f"Kling 4.0 task {task_id} failed: {task.get('message') or 'Unknown error'}")
-        if status not in {"submitted", "processing"}:
-            raise RuntimeError(f"Kling 4.0 task {task_id} returned unknown status: {status}")
-    raise TimeoutError(f"Kling 4.0 task {task_id} is still pending after {max_wait_seconds}s; query this ID before resubmitting.")
+    return submit(client, PATHS[kind], payload, interrupt_check, max_wait_seconds)

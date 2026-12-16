@@ -57,12 +57,9 @@ class Client:
 
     def request(self, method: str, path: str, **kwargs) -> dict:
         method_upper = str(method or "").upper()
-        if "json" in kwargs:
-            import json as _json
-            _preview = _preview_payload(kwargs["json"])
-            print(f"[KLING DEBUG] {method} {path} payload keys={list(kwargs['json'].keys())}")
-            print(f"[KLING DEBUG] payload preview: {_json.dumps(_preview, default=str)[:500]}")
         retry_count = DEFAULT_GET_RETRY_COUNT if method_upper == "GET" else DEFAULT_CONNECT_RETRY_COUNT
+        if method_upper == "POST" and path.endswith("/kling-4.5-preview"):
+            retry_count = 1
         for attempt in range(1, retry_count + 1):
             try:
                 resp = self._client.request(method, path, **kwargs)
